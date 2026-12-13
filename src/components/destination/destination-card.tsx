@@ -1,10 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
-import type { Destination } from "@/lib/types";
+import type { Destination, FacilityStatus } from "@/lib/types";
 import { ZONE_META } from "@/lib/taxonomy";
-import { cn, formatUzs } from "@/lib/format";
-import { getStatusCounts } from "@/lib/evidence";
+import { cn, formatDate, formatUzs } from "@/lib/format";
+import {
+  getLatestEvidence,
+  getStatusCounts,
+  getTrustScore,
+} from "@/lib/evidence";
+import { StatusBadge } from "@/components/ui/status-badge";
+
+/** The status a traveller should see first on a card. */
+const LEAD_STATUS_ORDER: FacilityStatus[] = [
+  "contradicted",
+  "conflicted",
+  "outdated",
+  "confirmed",
+  "unknown",
+];
 
 export function DestinationCard({
   destination,
@@ -18,7 +32,10 @@ export function DestinationCard({
   className?: string;
 }) {
   const counts = getStatusCounts(destination.facilities);
-  const needsReview = counts.contradicted + counts.conflicted + counts.outdated;
+  const trust = getTrustScore(destination);
+  const latest = getLatestEvidence(destination.evidence);
+  const leadStatus =
+    LEAD_STATUS_ORDER.find((status) => counts[status] > 0) ?? "unknown";
 
   return (
     <article
@@ -70,6 +87,16 @@ export function DestinationCard({
           {destination.tagline}
         </p>
 
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-baseline gap-1.5 rounded-full bg-ink px-2.5 py-1 text-paper-soft">
+            <span className="text-[0.78rem] font-extrabold leading-none">{trust.score}</span>
+            <span className="text-[0.56rem] font-bold uppercase tracking-[0.08em] text-paper/60">
+              Trust Score
+            </span>
+          </span>
+          <StatusBadge status={leadStatus} size="sm" />
+        </div>
+
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-line/70 pt-3.5">
           <div>
             <p className="text-[0.59rem] font-medium uppercase tracking-[0.08em] text-ink-muted">
@@ -83,21 +110,11 @@ export function DestinationCard({
             </p>
           </div>
           <div className="text-right">
-            <p className="inline-flex items-center gap-1 whitespace-nowrap text-[0.64rem] font-medium text-positive">
-              <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
-              {counts.confirmed} confirmed
+            <p className="whitespace-nowrap text-[0.62rem] font-medium text-ink-muted">
+              Latest verification
             </p>
-            <p
-              className={cn(
-                "mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[0.62rem] font-medium",
-                needsReview > 0 ? "text-clay" : "text-ink-muted",
-              )}
-            >
-              <span
-                className={cn("size-1.5 rounded-full", needsReview > 0 ? "bg-clay" : "bg-unknown")}
-                aria-hidden="true"
-              />
-              {needsReview > 0 ? `${needsReview} to review` : "all clear"}
+            <p className="whitespace-nowrap text-[0.64rem] font-semibold text-ink-soft">
+              {latest ? formatDate(latest.date) : "Not checked yet"}
             </p>
           </div>
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-paper text-ink transition group-hover:border-lake group-hover:bg-lake group-hover:text-paper-soft">

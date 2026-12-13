@@ -173,11 +173,10 @@ export function ExploreClient() {
             </p>
           </div>
           <h1 className="mt-2.5 max-w-3xl font-display text-[2rem] leading-[1.1] text-ink sm:text-[2.65rem]">
-            Find a stay you can <em className="text-lake">trust.</em>
+            Discover. Verify. Share. <em className="text-lake">Earn points.</em>
           </h1>
           <p className="mt-2 max-w-2xl text-[0.88rem] leading-6 text-ink-muted">
-            {destinations.length} escapes, checked against dated visitor evidence — not
-            just the brochure.
+            Let every journey start with trust.
           </p>
 
           <form
@@ -198,7 +197,7 @@ export function ExploreClient() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Charvak, sauna, family stay…"
+                placeholder="Search a place…"
                 className="h-11 w-full bg-transparent text-[0.92rem] text-ink placeholder:text-ink-muted/75 focus:outline-none"
               />
               {query ? (

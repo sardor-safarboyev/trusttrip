@@ -3,11 +3,20 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Camera, ImageIcon, MoveHorizontal } from "lucide-react";
-import type { VisualComparison } from "@/lib/types";
+import type { StatusCounts, VisualComparison } from "@/lib/types";
+import { FACILITY_STATUSES } from "@/lib/types";
+import { STATUS_META } from "@/lib/taxonomy";
 import { formatDate } from "@/lib/format";
 import { VisualSignals } from "@/components/destination/visual-signals";
+import { StatusDot } from "@/components/ui/status-badge";
 
-export function ComparisonViewer({ comparison }: { comparison: VisualComparison }) {
+export function ComparisonViewer({
+  comparison,
+  statusCounts,
+}: {
+  comparison: VisualComparison;
+  statusCounts?: StatusCounts;
+}) {
   const [position, setPosition] = useState(52);
 
   return (
@@ -40,11 +49,11 @@ export function ComparisonViewer({ comparison }: { comparison: VisualComparison 
 
         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-paper-soft/95 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-ink shadow">
           <ImageIcon className="size-3" aria-hidden="true" />
-          Advertised
+          Advertised photo
         </span>
         <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-negative px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-white shadow">
           <Camera className="size-3" aria-hidden="true" />
-          Visitor photo
+          Live photo
         </span>
 
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ink/80 to-transparent px-3 pb-3 pt-10 text-[0.65rem] text-paper/80">
@@ -69,7 +78,8 @@ export function ComparisonViewer({ comparison }: { comparison: VisualComparison 
       <div className="border-t border-line p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="font-display text-xl text-ink">{comparison.title}</h3>
+            <p className="eyebrow text-clay">Expectation vs reality</p>
+            <h3 className="mt-1 font-display text-xl text-ink">{comparison.title}</h3>
             <p className="mt-1.5 max-w-2xl text-[0.82rem] leading-6 text-ink-muted">
               {comparison.summary}
             </p>
@@ -78,6 +88,24 @@ export function ComparisonViewer({ comparison }: { comparison: VisualComparison 
             Demo visual aid
           </span>
         </div>
+
+        {statusCounts ? (
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+            {FACILITY_STATUSES.map((status) => (
+              <span
+                key={status}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2 py-1 text-[0.62rem] font-semibold text-ink-soft"
+              >
+                <StatusDot status={status} />
+                {STATUS_META[status].label}
+                <span className="font-bold text-ink">{statusCounts[status]}</span>
+              </span>
+            ))}
+            <span className="text-[0.62rem] text-ink-muted">
+              Unknown is neutral and never penalised.
+            </span>
+          </div>
+        ) : null}
 
         <div className="mt-4">
           <VisualSignals comparison={comparison} />

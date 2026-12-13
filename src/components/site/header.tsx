@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Plus, X } from "lucide-react";
 import { Logo } from "@/components/site/logo";
+import { LangToggle } from "@/components/site/lang-toggle";
 import { buttonStyles } from "@/components/ui/button";
 import { cn } from "@/lib/format";
 import { DEMO_DISCLAIMER } from "@/lib/taxonomy";
@@ -89,6 +90,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <LangToggle />
             <Link
               href="/"
               className={cn(

@@ -213,6 +213,21 @@ export function ReportForm() {
           </div>
         </div>
 
+        <div className="mt-4 rounded-xl border border-lake/25 bg-lake-soft/60 p-4">
+          <p className="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-lake-deep">
+            Demo reward preview · pending moderation
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[0.74rem] font-extrabold text-paper-soft">
+              <Star className="size-3.5 text-sun" aria-hidden="true" />
+              +50 TP
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-lake/40 bg-paper px-3 py-1.5 text-[0.74rem] font-bold text-lake-deep">
+              -10% on your next trip
+            </span>
+          </div>
+        </div>
+
         {contribution.facilityUpdates.length ? (
           <div className="mt-4 flex flex-wrap gap-2">
             {contribution.facilityUpdates.map((update) => (

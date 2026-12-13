@@ -3,6 +3,7 @@ import type {
   EvidenceItem,
   Facility,
   FacilityStatus,
+  SourceKind,
   StatusCounts,
 } from "@/lib/types";
 import { FACILITY_STATUSES } from "@/lib/types";
@@ -53,15 +54,15 @@ export function getLatestEvidence(evidence: EvidenceItem[]): EvidenceItem | null
 }
 
 export function getStatusScore(facilities: Facility[]): number {
-  if (facilities.length === 0) return 0;
-  const score = facilities.reduce((total, facility) => {
+  // Unknown is neutral: it is left out of the average, never penalised.
+  const considered = facilities.filter((facility) => facility.status !== "unknown");
+  if (considered.length === 0) return 50;
+  const score = considered.reduce((total, facility) => {
     switch (facility.status) {
       case "confirmed":
         return total + 1;
       case "outdated":
         return total + 0.55;
-      case "unknown":
-        return total + 0.2;
       case "conflicted":
         return total + 0.15;
       case "contradicted":
@@ -70,7 +71,113 @@ export function getStatusScore(facilities: Facility[]): number {
         return total;
     }
   }, 0);
-  return Math.round((score / facilities.length) * 100);
+  return Math.round((score / considered.length) * 100);
+}
+
+export type TrustFactorKey = "freshness" | "source" | "photo" | "visitor";
+
+export interface TrustFactor {
+  key: TrustFactorKey;
+  label: string;
+  weight: number;
+  value: number;
+  detail: string;
+}
+
+export interface TrustScore {
+  score: number;
+  factors: TrustFactor[];
+}
+
+const SOURCE_RELIABILITY: Record<SourceKind, number> = {
+  official: 1,
+  inspection: 0.95,
+  visitor: 0.8,
+  partner: 0.7,
+  venue: 0.5,
+};
+
+function clampScore(value: number, min = 0, max = 100): number {
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+/**
+ * Explainable Trust Score: four visible factors, each scored 0–100.
+ * Unknown facilities stay neutral. Money never enters the formula.
+ */
+export function getTrustScore(destination: Destination): TrustScore {
+  const latest = getLatestEvidence(destination.evidence);
+  const age = latest ? daysSince(latest.date) : 900;
+  const freshness = clampScore(latest ? 100 - age * 0.2 : 20, 15, 100);
+
+  const source =
+    destination.evidence.length === 0
+      ? 40
+      : clampScore(
+          (destination.evidence.reduce(
+            (total, item) => total + SOURCE_RELIABILITY[item.sourceKind],
+            0,
+          ) /
+            destination.evidence.length) *
+            100,
+        );
+
+  const signalsPerPair =
+    destination.comparisons.length === 0
+      ? null
+      : destination.comparisons.reduce(
+          (total, comparison) => total + comparison.signals.length,
+          0,
+        ) / destination.comparisons.length;
+  const photo =
+    signalsPerPair === null ? 60 : clampScore(100 - signalsPerPair * 12, 40, 100);
+
+  const visitor = clampScore(40 + destination.reports.length * 10, 40, 100);
+
+  const factors: TrustFactor[] = [
+    {
+      key: "freshness",
+      label: "Freshness",
+      weight: 0.3,
+      value: freshness,
+      detail: latest
+        ? `Newest evidence is ${latest.date}`
+        : "No dated evidence yet",
+    },
+    {
+      key: "source",
+      label: "Source reliability",
+      weight: 0.25,
+      value: source,
+      detail: `${destination.evidence.length} evidence items from ${
+        new Set(destination.evidence.map((item) => item.sourceKind)).size
+      } source types`,
+    },
+    {
+      key: "photo",
+      label: "Photo consistency",
+      weight: 0.2,
+      value: photo,
+      detail:
+        destination.comparisons.length === 0
+          ? "No photo pairs to compare"
+          : `${destination.comparisons.length} advertised and visitor photo pairs`,
+    },
+    {
+      key: "visitor",
+      label: "Visitor corroboration",
+      weight: 0.25,
+      value: visitor,
+      detail: `${destination.reports.length} visitor reports on file`,
+    },
+  ];
+
+  const weightTotal = factors.reduce((total, factor) => total + factor.weight, 0);
+  const score = Math.round(
+    factors.reduce((total, factor) => total + factor.value * factor.weight, 0) /
+      weightTotal,
+  );
+  return { score, factors };
 }
 
 export function getOpenIssues(destination: Destination): Facility[] {

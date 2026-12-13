@@ -49,7 +49,12 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
     <div className="rounded-2xl border border-line bg-paper-soft p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="eyebrow text-lake">Visual difference check</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="eyebrow text-lake">AI image analysis</p>
+            <span className="rounded-full bg-ink px-2 py-0.5 text-[0.55rem] font-extrabold uppercase tracking-[0.14em] text-paper-soft">
+              DEMO MODE
+            </span>
+          </div>
           <h3 className="mt-2 text-xl text-ink">Possible visual differences</h3>
           <p className="mt-2 max-w-xl text-[0.8rem] leading-5 text-ink-muted">
             A rules-based demo workflow labels differences worth asking about. It never
@@ -78,7 +83,10 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
 
       <p className="mt-4 inline-flex items-start gap-1.5 rounded-lg border border-caution/25 bg-caution-soft/60 px-2.5 py-1.5 text-[0.68rem] font-medium leading-4 text-caution">
         <CircleAlert className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
-        AI vision is not configured · DEMO fallback active
+        <span>
+          AI vision is not configured · DEMO fallback active
+        </span>
+        <span className="font-bold">Possible differences only. No proof.</span>
       </p>
 
       {state === "error" && error ? (

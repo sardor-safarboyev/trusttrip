@@ -11,7 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { destinations, getDestination } from "@/lib/data";
-import { getStatusCounts, getCheckedCoverage, destinationEvidenceSummary, getOpenIssues } from "@/lib/evidence";
+import { getStatusCounts, getCheckedCoverage, destinationEvidenceSummary, getOpenIssues, getTrustScore } from "@/lib/evidence";
 import { STATUS_META, TRIP_TYPE_META, ZONE_META, DEMO_DISCLAIMER, VISUAL_DISCLAIMER } from "@/lib/taxonomy";
 import { formatDate, evidenceAge, formatUzs, approxUsd, ratingLabel } from "@/lib/format";
 import { DestinationGallery } from "@/components/destinations/gallery";
@@ -56,6 +56,7 @@ export default async function DestinationPage({
   const coverage = getCheckedCoverage(destination.facilities);
   const summary = destinationEvidenceSummary(destination);
   const openIssues = getOpenIssues(destination);
+  const trust = getTrustScore(destination);
   const avgRating =
     destination.reports.reduce((total, report) => total + report.rating, 0) /
     Math.max(1, destination.reports.length);
@@ -240,6 +241,45 @@ export default async function DestinationPage({
         </div>
       </section>
 
+      {/* TRUST SCORE BREAKDOWN */}
+      <section aria-labelledby="trust-score" className="mt-8 rounded-2xl border border-line bg-paper-soft p-5 shadow-card sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow text-lake">Trust Score</p>
+            <h2 id="trust-score" className="mt-2 font-display text-2xl text-ink">
+              Why this score
+            </h2>
+          </div>
+          <div className="rounded-xl bg-ink px-4 py-2.5 text-center text-paper-soft">
+            <p className="text-2xl font-extrabold leading-none">{trust.score}</p>
+            <p className="mt-1 text-[0.55rem] font-bold uppercase tracking-[0.12em] text-paper/60">
+              / 100
+            </p>
+          </div>
+        </div>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {trust.factors.map((factor) => (
+            <li key={factor.key} className="rounded-xl border border-line bg-paper p-3.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-[0.74rem] font-bold text-ink">{factor.label}</p>
+                <p className="text-[0.78rem] font-extrabold text-ink">{factor.value}</p>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-deep">
+                <span className="block h-full rounded-full bg-lake" style={{ width: `${factor.value}%` }} />
+              </div>
+              <p className="mt-2 text-[0.64rem] leading-4 text-ink-muted">{factor.detail}</p>
+              <p className="mt-1 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                Weight {Math.round(factor.weight * 100)}%
+              </p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.66rem] text-ink-muted">
+          <span>Paid venue plans cannot influence scores.</span>
+          <span>Unknown is neutral and never penalised.</span>
+        </div>
+      </section>
+
       <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
         <div className="min-w-0 space-y-12">
           {/* ABOUT */}
@@ -287,7 +327,7 @@ export default async function DestinationPage({
           {/* COMPARISONS */}
           {destination.comparisons.length > 0 ? (
             <section aria-labelledby="comparison">
-              <p className="eyebrow text-clay">Advertised vs. reality</p>
+              <p className="eyebrow text-clay">Expectation vs reality</p>
               <h2 id="comparison" className="mt-2 display-card text-ink">
                 The photos deserve context
               </h2>
