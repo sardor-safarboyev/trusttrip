@@ -12,6 +12,7 @@ const uz: Record<string, string> = {
   "For venues": "Turar joylar uchun",
   "My reports": "Mening hisobotlarim",
   "Report a visit": "Tashrif haqida yozish",
+  "Report a visit (+50 TP)": "Tashrif haqida yozish (+50 TP)",
   "Open menu": "Menyuni ochish",
   "Close menu": "Menyuni yopish",
   "Site menu": "Sayt menyusi",

@@ -8,10 +8,17 @@ import { StatusBadge, StatusDot } from "@/components/ui/status-badge";
 import { SourceBadge } from "@/components/ui/source-badge";
 import { DynamicIcon } from "@/components/ui/icons";
 
-export function FacilityEvidenceList({ destination }: { destination: Destination }) {
+export function FacilityEvidenceList({
+  destination,
+  limit,
+}: {
+  destination: Destination;
+  limit?: number;
+}) {
+  const facilities = limit ? destination.facilities.slice(0, limit) : destination.facilities;
   return (
-    <div className="space-y-3">
-      {destination.facilities.map((facility) => (
+    <div className="space-y-2">
+      {facilities.map((facility) => (
         <FacilityRow key={facility.id} destination={destination} facility={facility} />
       ))}
     </div>
@@ -38,24 +45,12 @@ function FacilityRow({
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold text-ink">{facility.label}</span>
             <StatusBadge status={facility.status} size="sm" />
-            <span className="text-[0.6rem] font-bold uppercase tracking-[0.1em] text-ink-muted">
-              {facility.category}
-            </span>
           </span>
-          <span className="mt-1 block text-[0.8rem] leading-5 text-ink-soft">
-            <span className="font-semibold text-ink-muted">Claim:</span> {facility.advertisedClaim}
-          </span>
-          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.65rem] text-ink-muted">
-            <span className="inline-flex items-center gap-1">
-              <CalendarDays className="size-3" aria-hidden="true" />
-              {facility.lastCheckedAt
-                ? `Checked ${formatDate(facility.lastCheckedAt)} · ${evidenceAge(facility.lastCheckedAt)}`
-                : "No usable evidence yet"}
-            </span>
-            <span>·</span>
-            <span>
-              {evidence.length} {evidence.length === 1 ? "evidence item" : "evidence items"}
-            </span>
+          <span className="mt-1 flex items-center gap-1 text-[0.65rem] text-ink-muted">
+            <CalendarDays className="size-3" aria-hidden="true" />
+            {facility.lastCheckedAt
+              ? `Checked ${formatDate(facility.lastCheckedAt)}`
+              : "Not checked yet"}
           </span>
         </span>
         <ChevronDown

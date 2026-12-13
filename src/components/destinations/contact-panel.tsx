@@ -12,7 +12,13 @@ const items = [
   { key: "website" as const, label: "Website", icon: Globe },
 ];
 
-export function ContactPanel({ contact }: { contact: VenueContact }) {
+export function ContactPanel({
+  contact,
+  keys,
+}: {
+  contact: VenueContact;
+  keys?: Array<(typeof items)[number]["key"]>;
+}) {
   const [copied, setCopied] = useState<string | null>(null);
 
   async function copy(key: string, value: string) {
@@ -28,6 +34,7 @@ export function ContactPanel({ contact }: { contact: VenueContact }) {
   return (
     <ul className="space-y-1.5">
       {items.map((item) => {
+        if (keys && !keys.includes(item.key)) return null;
         const value = contact[item.key];
         if (!value) return null;
         return (
