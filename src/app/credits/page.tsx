@@ -210,12 +210,12 @@ export default function CreditsPage() {
           </p>
           <ul className="mt-3 space-y-2 text-[0.74rem] leading-5 text-ink-soft">
             <li>
-              <strong className="text-ink">Manrope</strong> — Mikhail Sharanda / Google
-              Fonts, SIL Open Font License 1.1.
+              <strong className="text-ink">Newsreader</strong> — Production Type /
+              Google Fonts, SIL Open Font License 1.1.
             </li>
             <li>
-              <strong className="text-ink">Fraunces</strong> — Undercase Type / Google
-              Fonts, SIL Open Font License 1.1.
+              <strong className="text-ink">Plus Jakarta Sans</strong> — Tokotype /
+              Google Fonts, SIL Open Font License 1.1.
             </li>
           </ul>
           <p className="mt-3 text-[0.62rem] leading-4 text-ink-muted">

@@ -66,9 +66,9 @@ export default async function DestinationPage({
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[0.7rem] text-ink-muted">
         <Link href="/" className="hover:text-ink">Home</Link>
         <span aria-hidden="true">/</span>
-        <Link href="/explore" className="hover:text-ink">Explore</Link>
+        <Link href="/" className="hover:text-ink">Explore</Link>
         <span aria-hidden="true">/</span>
-        <Link href={`/explore?zone=${destination.zone}`} className="hover:text-ink">
+        <Link href={`/?zone=${destination.zone}`} className="hover:text-ink">
           {ZONE_META[destination.zone].label}
         </Link>
         <span aria-hidden="true">/</span>
@@ -91,7 +91,7 @@ export default async function DestinationPage({
             ))}
           </div>
 
-          <h1 className="mt-3 font-display text-4xl leading-[1.02] tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl leading-[1.08] tracking-tight text-ink sm:text-[2.6rem]">
             {destination.name}
           </h1>
           <p className="mt-2 flex items-center gap-1.5 text-[0.8rem] font-semibold text-ink-muted">
@@ -409,7 +409,7 @@ export default async function DestinationPage({
               Illustrative location card. The demo does not include turn-by-turn maps.
             </p>
             <Link
-              href={`/explore?zone=${destination.zone}`}
+              href={`/?zone=${destination.zone}`}
               className="mt-2 inline-flex items-center gap-1 text-[0.7rem] font-bold text-lake underline underline-offset-4"
             >
               More in {ZONE_META[destination.zone].shortLabel}
@@ -454,7 +454,7 @@ export default async function DestinationPage({
       </div>
 
       <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-        <Link href="/explore" className="inline-flex items-center gap-2 text-[0.78rem] font-bold text-ink-soft hover:text-ink">
+        <Link href="/" className="inline-flex items-center gap-2 text-[0.78rem] font-bold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden="true" />
           Back to all destinations
         </Link>

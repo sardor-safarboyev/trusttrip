@@ -1,9 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  ArrowRight,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from "lucide-react";
 import {
   DEFAULT_FILTERS,
   activeFilterCount,
@@ -30,375 +36,452 @@ export function ExploreClient() {
     [searchParams],
   );
   const [query, setQuery] = useState(filters.q);
+  const [syncedQuery, setSyncedQuery] = useState(filters.q);
   const [showAllFacilities, setShowAllFacilities] = useState(false);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => filterDestinations(destinations, filters), [filters]);
   const activeCount = activeFilterCount(filters);
 
-  function apply(next: typeof filters) {
-    const qs = serializeExploreFilters(next);
-    router.replace(qs ? `/explore?${qs}` : "/explore", { scroll: false });
+  // Keep the input in sync when the URL changes (back/forward, shared links)
+  // without an effect that would trigger a second render pass.
+  if (filters.q !== syncedQuery) {
+    setSyncedQuery(filters.q);
+    setQuery(filters.q);
+  }
+
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.querySelector<HTMLElement>("button, a, input, select")?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setFiltersOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [filtersOpen]);
+
+  function apply(next: typeof filters, nextQuery: string = query) {
+    // Keep whatever is typed in the search field when a chip or sort is applied.
+    const merged = { ...next, q: nextQuery };
+    const qs = serializeExploreFilters(merged);
+    router.replace(qs ? `/?${qs}` : "/", { scroll: false });
   }
 
   const facilityList = showAllFacilities ? facilityOptions : facilityOptions.slice(0, 8);
+  const quickTrips = TRIP_TYPES.filter((trip) => trip !== "detox");
 
-  const filterPanel = (
-    <div className="space-y-7">
-      <div>
-        <p className="eyebrow text-ink-muted">Zone</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => apply({ ...filters, zone: "all" })}
-            className="chip"
-            data-active={filters.zone === "all"}
+  const filterGroups = (
+    <div className="space-y-6">
+      <FilterSection title="Zone">
+        <Chip active={filters.zone === "all"} onClick={() => apply({ ...filters, zone: "all" })}>
+          All zones
+        </Chip>
+        {ZONES.map((zone) => (
+          <Chip key={zone} active={filters.zone === zone} onClick={() => apply({ ...filters, zone })}>
+            {ZONE_META[zone].shortLabel}
+          </Chip>
+        ))}
+      </FilterSection>
+
+      <FilterSection title="Trip type">
+        {TRIP_TYPES.map((trip) => (
+          <Chip
+            key={trip}
+            active={filters.tripTypes.includes(trip)}
+            onClick={() => apply({ ...filters, tripTypes: toggleInList(filters.tripTypes, trip) })}
           >
-            All zones
-          </button>
-          {ZONES.map((zone) => (
-            <button
-              key={zone}
-              type="button"
-              onClick={() => apply({ ...filters, zone })}
-              className="chip"
-              data-active={filters.zone === zone}
-            >
-              {ZONE_META[zone].shortLabel}
-            </button>
-          ))}
-        </div>
-      </div>
+            <DynamicIcon name={TRIP_TYPE_META[trip].icon} className="size-3.5" />
+            {TRIP_TYPE_META[trip].shortLabel}
+          </Chip>
+        ))}
+      </FilterSection>
 
-      <div>
-        <p className="eyebrow text-ink-muted">Trip type</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {TRIP_TYPES.map((trip) => (
-            <button
-              key={trip}
-              type="button"
-              onClick={() => apply({ ...filters, tripTypes: toggleInList(filters.tripTypes, trip) })}
-              className="chip"
-              data-active={filters.tripTypes.includes(trip)}
-            >
-              <DynamicIcon name={TRIP_TYPE_META[trip].icon} className="size-3.5" />
-              {TRIP_TYPE_META[trip].shortLabel}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <p className="eyebrow text-ink-muted">Price per night</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => apply({ ...filters, price: "all" })}
-            className="chip"
-            data-active={filters.price === "all"}
+      <FilterSection title="Price per night">
+        <Chip active={filters.price === "all"} onClick={() => apply({ ...filters, price: "all" })}>
+          Any price
+        </Chip>
+        {PRICE_BANDS.map((band) => (
+          <Chip
+            key={band}
+            active={filters.price === band}
+            onClick={() => apply({ ...filters, price: band })}
           >
-            Any
-          </button>
-          {PRICE_BANDS.map((band) => (
-            <button
-              key={band}
-              type="button"
-              onClick={() => apply({ ...filters, price: band })}
-              className="chip"
-              data-active={filters.price === band}
-            >
-              {PRICE_BAND_META[band].label.replace(" UZS", "")}
-            </button>
-          ))}
-        </div>
-      </div>
+            {PRICE_BAND_META[band].label.replace(" UZS", "")}
+          </Chip>
+        ))}
+      </FilterSection>
 
-      <div>
-        <p className="eyebrow text-ink-muted">Evidence state</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => apply({ ...filters, status: "all" })}
-            className="chip"
-            data-active={filters.status === "all"}
+      <FilterSection title="Evidence">
+        <Chip active={filters.status === "all"} onClick={() => apply({ ...filters, status: "all" })}>
+          Any state
+        </Chip>
+        {FACILITY_STATUSES.map((status) => (
+          <Chip
+            key={status}
+            active={filters.status === status}
+            onClick={() => apply({ ...filters, status })}
           >
-            Any state
-          </button>
-          {FACILITY_STATUSES.map((status) => (
-            <button
-              key={status}
-              type="button"
-              onClick={() => apply({ ...filters, status })}
-              className="chip capitalize"
-              data-active={filters.status === status}
-            >
-              <StatusDot status={status} />
-              {status}
-            </button>
-          ))}
-        </div>
-      </div>
+            <StatusDot status={status} />
+            <span className="capitalize">{status}</span>
+          </Chip>
+        ))}
+      </FilterSection>
 
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <p className="eyebrow text-ink-muted">Facilities</p>
+      <FilterSection
+        title="Facilities"
+        action={
           <button
             type="button"
             onClick={() => setShowAllFacilities((value) => !value)}
-            className="text-[0.68rem] font-bold text-lake underline underline-offset-4"
+            className="text-[0.67rem] font-semibold text-lake underline underline-offset-4"
           >
-            {showAllFacilities ? "Show less" : `Show all ${facilityOptions.length}`}
+            {showAllFacilities ? "Less" : "More"}
           </button>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {facilityList.map((facility) => (
-            <button
-              key={facility.id}
-              type="button"
-              onClick={() =>
-                apply({
-                  ...filters,
-                  facilities: toggleInList(filters.facilities, facility.id),
-                })
-              }
-              className="chip"
-              data-active={filters.facilities.includes(facility.id)}
-            >
-              <DynamicIcon name={facility.icon} className="size-3.5" />
-              {facility.label}
-            </button>
-          ))}
-        </div>
-      </div>
+        }
+      >
+        {facilityList.map((facility) => (
+          <Chip
+            key={facility.id}
+            active={filters.facilities.includes(facility.id)}
+            onClick={() =>
+              apply({ ...filters, facilities: toggleInList(filters.facilities, facility.id) })
+            }
+          >
+            <DynamicIcon name={facility.icon} className="size-3.5" />
+            {facility.label}
+          </Chip>
+        ))}
+      </FilterSection>
     </div>
   );
 
   return (
-    <div className="page-shell pb-4 pt-10 sm:pt-14">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="eyebrow text-lake">Discover</p>
-          <h1 className="display-section mt-3">Find your next escape.</h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-ink-muted">
-            {destinations.length} sample stays across the Tashkent region. Search,
-            filter, and read the evidence before you commit.
+    <>
+      <section className="border-b border-line bg-paper-soft/70">
+        <div className="page-shell py-7 sm:py-9">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="eyebrow text-lake">Tashkent region · sample atlas</p>
+            <p className="inline-flex items-center gap-1.5 text-[0.68rem] font-medium text-ink-muted">
+              <span className="size-1.5 rounded-full bg-sun" aria-hidden="true" />
+              Demo evidence · updated Dec 2026
+            </p>
+          </div>
+          <h1 className="mt-2.5 max-w-3xl font-display text-[2rem] leading-[1.1] text-ink sm:text-[2.65rem]">
+            Find a stay you can <em className="text-lake">trust.</em>
+          </h1>
+          <p className="mt-2 max-w-2xl text-[0.88rem] leading-6 text-ink-muted">
+            {destinations.length} escapes, checked against dated visitor evidence — not
+            just the brochure.
           </p>
-        </div>
-        <p className="inline-flex items-center gap-2 self-start rounded-full border border-line bg-paper-soft px-3.5 py-2 text-[0.7rem] font-semibold text-ink-muted lg:self-auto">
-          <span className="size-1.5 rounded-full bg-sun" aria-hidden="true" />
-          Sample catalogue · curated December 2026
-        </p>
-      </div>
 
-      {/* Search bar */}
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          apply({ ...filters, q: query });
-        }}
-        className="mt-8 flex flex-col gap-2 rounded-2xl border border-line bg-paper-soft p-2 shadow-card sm:flex-row sm:items-center"
-      >
-        <div className="flex flex-1 items-center gap-3 px-3">
-          <Search className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
-          <label htmlFor="explore-search" className="sr-only">
-            Search destinations
-          </label>
-          <input
-            id="explore-search"
-            name="q"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by place, facility, or vibe…"
-            className="h-12 w-full bg-transparent text-[0.95rem] text-ink placeholder:text-ink-muted/80 focus:outline-none"
-          />
-          {query ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              apply(filters);
+            }}
+            className="mt-5 flex flex-col gap-2 rounded-2xl border border-line bg-paper p-2 shadow-card sm:flex-row sm:items-center"
+          >
+            <div className="flex flex-1 items-center gap-3 px-2.5">
+              <Search className="size-4.5 shrink-0 text-ink-muted" aria-hidden="true" />
+              <label htmlFor="explore-search" className="sr-only">
+                Search destinations
+              </label>
+              <input
+                id="explore-search"
+                name="q"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Charvak, sauna, family stay…"
+                className="h-11 w-full bg-transparent text-[0.92rem] text-ink placeholder:text-ink-muted/75 focus:outline-none"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    apply(filters, "");
+                  }}
+                  aria-label="Clear search"
+                  className="text-ink-muted hover:text-ink"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(true)}
+                className={cn(
+                  buttonStyles({ variant: "outline", size: "md" }),
+                  "flex-1 sm:flex-none",
+                )}
+                aria-haspopup="dialog"
+              >
+                <SlidersHorizontal className="size-4" aria-hidden="true" />
+                Filters
+                {activeCount > 0 ? (
+                  <span className="flex size-5 items-center justify-center rounded-full bg-ink text-[0.6rem] font-bold text-paper-soft">
+                    {activeCount}
+                  </span>
+                ) : null}
+              </button>
+              <button type="submit" className={buttonStyles({ variant: "primary", size: "md" })}>
+                Search
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+
+          <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button
+              type="button"
+              onClick={() => apply({ ...filters, tripTypes: [] })}
+              className="chip shrink-0"
+              data-active={filters.tripTypes.length === 0}
+            >
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              All stays
+            </button>
+            {quickTrips.map((trip) => (
+              <button
+                key={trip}
+                type="button"
+                onClick={() => apply({ ...filters, tripTypes: toggleInList(filters.tripTypes, trip) })}
+                className="chip shrink-0"
+                data-active={filters.tripTypes.includes(trip)}
+              >
+                <DynamicIcon name={TRIP_TYPE_META[trip].icon} className="size-3.5" />
+                {TRIP_TYPE_META[trip].shortLabel}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="page-shell pb-2 pt-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-baseline gap-2">
+            <h2 className="text-[0.95rem] font-semibold text-ink">
+              {results.length} {results.length === 1 ? "stay" : "stays"}
+            </h2>
+            {filters.q ? (
+              <p className="text-[0.78rem] text-ink-muted">
+                for <span className="font-medium text-ink">“{filters.q}”</span>
+              </p>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-2">
+            {hasActiveFilters(filters) ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  apply(DEFAULT_FILTERS, "");
+                }}
+                className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold text-clay hover:underline"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                Reset
+              </button>
+            ) : null}
+            <label htmlFor="explore-sort" className="sr-only">
+              Sort results
+            </label>
+            <select
+              id="explore-sort"
+              value={filters.sort}
+              onChange={(event) =>
+                apply({ ...filters, sort: event.target.value as typeof filters.sort })
+              }
+              className="h-9 rounded-full border border-line bg-paper-soft px-3 text-[0.74rem] font-medium text-ink-soft focus:outline-none"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {hasActiveFilters(filters) ? (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {filters.zone !== "all" ? (
+              <FilterPill
+                label={ZONE_META[filters.zone].shortLabel}
+                onClear={() => apply({ ...filters, zone: "all" })}
+              />
+            ) : null}
+            {filters.tripTypes.map((trip) => (
+              <FilterPill
+                key={trip}
+                label={TRIP_TYPE_META[trip].shortLabel}
+                onClear={() => apply({ ...filters, tripTypes: toggleInList(filters.tripTypes, trip) })}
+              />
+            ))}
+            {filters.price !== "all" ? (
+              <FilterPill
+                label={PRICE_BAND_META[filters.price].label.replace(" UZS", "")}
+                onClear={() => apply({ ...filters, price: "all" })}
+              />
+            ) : null}
+            {filters.status !== "all" ? (
+              <FilterPill label={filters.status} onClear={() => apply({ ...filters, status: "all" })} />
+            ) : null}
+            {filters.facilities.map((facility) => (
+              <FilterPill
+                key={facility}
+                label={facilityOptions.find((item) => item.id === facility)?.label ?? facility}
+                onClear={() =>
+                  apply({
+                    ...filters,
+                    facilities: filters.facilities.filter((item) => item !== facility),
+                  })
+                }
+              />
+            ))}
+          </div>
+        ) : null}
+
+        {results.length > 0 ? (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {results.map((destination, index) => (
+              <DestinationCard
+                key={destination.id}
+                destination={destination}
+                priority={index < 3}
+                highlight={index === 0}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper-soft px-6 py-12 text-center">
+            <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-paper-deep text-ink-muted">
+              <Search className="size-5" aria-hidden="true" />
+            </span>
+            <h3 className="mt-3 font-display text-xl text-ink">No stays match those filters</h3>
+            <p className="mx-auto mt-1.5 max-w-sm text-[0.82rem] leading-6 text-ink-muted">
+              The demo has a small curated catalogue. Remove a filter and try again.
+            </p>
             <button
               type="button"
               onClick={() => {
                 setQuery("");
-                apply({ ...filters, q: "" });
+                apply(DEFAULT_FILTERS, "");
               }}
-              aria-label="Clear search"
-              className="text-ink-muted hover:text-ink"
+              className={cn(buttonStyles({ variant: "primary", size: "md" }), "mt-4")}
             >
-              <X className="size-4" aria-hidden="true" />
+              Clear filters
             </button>
-          ) : null}
-        </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="explore-sort" className="sr-only">
-            Sort results
-          </label>
-          <select
-            id="explore-sort"
-            value={filters.sort}
-            onChange={(event) =>
-              apply({ ...filters, sort: event.target.value as typeof filters.sort })
-            }
-            className="h-11 rounded-full border border-line bg-paper px-4 text-[0.78rem] font-semibold text-ink-soft focus:outline-none"
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <button type="submit" className={buttonStyles({ variant: "primary", size: "md" })}>
-            Search
-          </button>
+          </div>
+        )}
+      </section>
+
+      {filtersOpen ? (
+        <div className="fixed inset-0 z-[70]">
           <button
             type="button"
-            onClick={() => setMobileFiltersOpen((value) => !value)}
-            className={cn(buttonStyles({ variant: "outline", size: "md" }), "lg:hidden")}
-            aria-expanded={mobileFiltersOpen}
+            aria-label="Close filters"
+            className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
+            onClick={() => setFiltersOpen(false)}
+          />
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter stays"
+            className="absolute inset-y-0 right-0 flex w-[min(92vw,26rem)] flex-col bg-paper-soft shadow-float"
           >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
-            {activeCount > 0 ? `Filters (${activeCount})` : "Filters"}
-          </button>
-        </div>
-      </form>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[17rem_1fr] lg:gap-10">
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 rounded-2xl border border-line bg-paper-soft p-5">
-            <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
-              <p className="text-sm font-bold text-ink">Filters</p>
-              {hasActiveFilters(filters) ? (
-                <Link href="/explore" className="text-[0.68rem] font-bold text-clay underline underline-offset-4">
-                  Reset all
-                </Link>
-              ) : (
-                <span className="text-[0.68rem] text-ink-muted">None active</span>
-              )}
-            </div>
-            <div className="mt-5">{filterPanel}</div>
-          </div>
-        </aside>
-
-        <div>
-          {mobileFiltersOpen ? (
-            <div className="mb-6 rounded-2xl border border-line bg-paper-soft p-5 lg:hidden">
-              <div className="mb-5 flex items-center justify-between border-b border-line pb-3">
-                <p className="text-sm font-bold text-ink">Filters</p>
-                <div className="flex items-center gap-3">
-                  {hasActiveFilters(filters) ? (
-                    <Link href="/explore" className="text-[0.68rem] font-bold text-clay underline underline-offset-4">
-                      Reset
-                    </Link>
-                  ) : null}
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <div>
+                <p className="text-sm font-semibold text-ink">Filters</p>
+                <p className="text-[0.68rem] text-ink-muted">
+                  {activeCount > 0 ? `${activeCount} active` : "Refine the catalogue"}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {hasActiveFilters(filters) ? (
                   <button
                     type="button"
-                    onClick={() => setMobileFiltersOpen(false)}
-                    aria-label="Close filters"
-                    className="text-ink-muted"
+                    onClick={() => {
+                      setQuery("");
+                      apply(DEFAULT_FILTERS, "");
+                    }}
+                    className="text-[0.7rem] font-semibold text-clay hover:underline"
                   >
-                    <X className="size-4" aria-hidden="true" />
+                    Reset
                   </button>
-                </div>
-              </div>
-              {filterPanel}
-            </div>
-          ) : null}
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-ink-muted">
-              <strong className="font-bold text-ink">{results.length}</strong>{" "}
-              {results.length === 1 ? "stay" : "stays"}
-              {filters.q ? (
-                <>
-                  {" "}
-                  for <span className="font-semibold text-ink">“{filters.q}”</span>
-                </>
-              ) : null}
-            </p>
-            {hasActiveFilters(filters) ? (
-              <div className="flex flex-wrap items-center gap-2">
-                {filters.zone !== "all" ? (
-                  <FilterPill
-                    label={ZONE_META[filters.zone].shortLabel}
-                    onClear={() => apply({ ...filters, zone: "all" })}
-                  />
                 ) : null}
-                {filters.tripTypes.map((trip) => (
-                  <FilterPill
-                    key={trip}
-                    label={TRIP_TYPE_META[trip].shortLabel}
-                    onClear={() => apply({ ...filters, tripTypes: toggleInList(filters.tripTypes, trip) })}
-                  />
-                ))}
-                {filters.price !== "all" ? (
-                  <FilterPill
-                    label={PRICE_BAND_META[filters.price].label.replace(" UZS", "")}
-                    onClear={() => apply({ ...filters, price: "all" })}
-                  />
-                ) : null}
-                {filters.status !== "all" ? (
-                  <FilterPill
-                    label={filters.status}
-                    onClear={() => apply({ ...filters, status: "all" })}
-                  />
-                ) : null}
-                {filters.facilities.map((facility) => {
-                  const option = facilityOptions.find((item) => item.id === facility);
-                  return (
-                    <FilterPill
-                      key={facility}
-                      label={option?.label ?? facility}
-                      onClear={() =>
-                        apply({
-                          ...filters,
-                          facilities: filters.facilities.filter((item) => item !== facility),
-                        })
-                      }
-                    />
-                  );
-                })}
-                <Link href="/explore" className="text-[0.7rem] font-bold text-clay underline underline-offset-4">
-                  Clear all
-                </Link>
-              </div>
-            ) : null}
-          </div>
-
-          {results.length > 0 ? (
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {results.map((destination, index) => (
-                <DestinationCard
-                  key={destination.id}
-                  destination={destination}
-                  priority={index < 3}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper-soft p-10 text-center">
-              <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-paper-deep text-ink-muted">
-                <Search className="size-6" aria-hidden="true" />
-              </div>
-              <h2 className="mt-4 font-display text-2xl text-ink">Nothing matches yet</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink-muted">
-                This demo has a small, curated catalogue. Try removing a facility or
-                choosing a wider price band.
-              </p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <Link href="/explore" className={buttonStyles({ variant: "primary", size: "md" })}>
-                  Reset the search
-                </Link>
                 <button
                   type="button"
-                  onClick={() => apply({ ...DEFAULT_FILTERS, sort: filters.sort })}
-                  className={buttonStyles({ variant: "outline", size: "md" })}
+                  onClick={() => setFiltersOpen(false)}
+                  aria-label="Close filters"
+                  className="flex size-9 items-center justify-center rounded-full border border-line bg-paper text-ink"
                 >
-                  Start from scratch
-                  <ArrowRight className="size-4" aria-hidden="true" />
+                  <X className="size-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
-          )}
+            <div className="flex-1 overflow-y-auto px-5 py-5">{filterGroups}</div>
+            <div className="border-t border-line p-4">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className={cn(buttonStyles({ variant: "primary", size: "lg" }), "w-full")}
+              >
+                Show {results.length} {results.length === 1 ? "stay" : "stays"}
+              </button>
+            </div>
+          </div>
         </div>
+      ) : null}
+    </>
+  );
+}
+
+function FilterSection({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+          {title}
+        </p>
+        {action}
       </div>
+      <div className="mt-2.5 flex flex-wrap gap-1.5">{children}</div>
     </div>
+  );
+}
+
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button type="button" onClick={onClick} className="chip" data-active={active} aria-pressed={active}>
+      {children}
+    </button>
   );
 }
 
@@ -407,7 +490,7 @@ function FilterPill({ label, onClear }: { label: string; onClear: () => void }) 
     <button
       type="button"
       onClick={onClear}
-      className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-paper-deep px-2.5 py-1 text-[0.68rem] font-semibold capitalize text-ink-soft transition hover:border-clay hover:text-clay"
+      className="inline-flex items-center gap-1 rounded-full border border-ink/12 bg-paper-deep px-2.5 py-1 text-[0.67rem] font-medium capitalize text-ink-soft transition hover:border-clay hover:text-clay"
     >
       {label}
       <X className="size-3" aria-hidden="true" />

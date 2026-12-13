@@ -36,12 +36,33 @@ npm run check
 
 ---
 
+## Deploying
+
+The repository is ready to deploy as a standard Next.js 16 app. No environment
+variables, database, or external service are required for the demo.
+
+**Vercel** (recommended):
+
+1. Push the repository to GitHub.
+2. In Vercel, choose **Add New → Project** and import the repository.
+3. Keep the detected **Next.js** preset. Build command `npm run build`, output handled
+   automatically by Next.js. Node.js 22+ is enforced through `package.json` engines.
+4. Deploy. The first build also generates every destination page.
+
+Any Node 22+ host works with `npm ci && npm run build && npm start`.
+
+The demo reads no secrets at build time. `.env.example` documents the optional
+Supabase variables; if you leave them unset, the app stays in local demo mode with a
+`localStorage`-backed report and venue store. Do not commit real keys.
+
+---
+
 ## What is in the demo
 
 | Route | What it shows |
 | --- | --- |
-| `/` | Editorial discovery home: hero search with suggestions, featured stays, evidence snapshot, comparison slider, timeline excerpt, region map |
-| `/explore` | URL-driven search and filters by zone, trip type, price band, facility, evidence state, and sort |
+| `/` | Explore catalogue: URL-driven search and filters by zone, trip type, price band, facility, evidence state, and sort, with shareable links |
+| `/explore` | Legacy route that redirects to `/` while preserving its query string |
 | `/destinations/[id]` | Full stay file: gallery, evidence summary, facility claim list with dated sources, advertised-vs-reality slider, visitor reports, venue contact panel, practical notes |
 | `/report` | Three-step visit report: destination and date, facility-by-facility findings, rating/notes/photos/consent. Validates inline and saves to this browser |
 | `/contributions` | Local report history plus clearly labelled example contributions |
@@ -53,10 +74,10 @@ Other states include a global loading skeleton, route-level loading UI, a not-fo
 
 ### Demo interactions worth trying
 
-- Search “Charvak” in the home hero and use the arrow keys / Enter to jump to a result.
-- On `/explore`, combine a zone, trip type, facility, and evidence state; the filters live in the URL so the view is shareable.
+- Search “Charvak” on the home page; results narrow as you submit the search.
+- Combine a zone, trip type, facility, and evidence state; the filters live in the URL so the view is shareable. Typed search text is kept when you tap a filter chip.
 - On a destination page, open a facility row to read its dated evidence, then drag the advertised-vs-reality divider.
-- Press **Re-run demo check** on a comparison to exercise the visual-analysis API route (no external model or key involved).
+- Press **Run demo check** on a comparison to exercise the visual-analysis API route (no external model or key involved).
 - Submit a report on `/report`, then see it appear on the destination page and in `/contributions`.
 - Open `/venue`, edit a profile or reply to evidence, and reload: changes stay in `localStorage`.
 
@@ -107,7 +128,7 @@ Fictional contact details deliberately use `example.com`, `.demo` domains, and `
 - **Next.js 16.5** App Router, React 19, TypeScript
 - **Tailwind CSS 4** with a custom paper/ink/lake/sun design system
 - **Lucide** icons
-- Local **Manrope** and **Fraunces** variable fonts (no runtime font request)
+- Local **Newsreader** and **Plus Jakarta Sans** variable fonts (no runtime font request)
 - **Zod** validation, **React Hook Form** for the report flow
 - **Vitest**, Testing Library, and jsdom for tests
 - Optional **Supabase** wiring for a future live mode
@@ -115,8 +136,8 @@ Fictional contact details deliberately use `example.com`, `.demo` domains, and `
 ```text
 src/
   app/
-    page.tsx                  discovery home
-    explore/                  URL-driven catalogue
+    page.tsx                  explore catalogue (home)
+    explore/                  legacy redirect to home
     destinations/[id]/        destination evidence file
     report/                   visit report flow
     contributions/            local contribution history
@@ -127,7 +148,7 @@ src/
   components/
     destination/              shared comparison, cards, map, visual signals
     destinations/             destination-page gallery, claims, reports, contact
-    home/                     hero search
+    home/                     legacy hero search (unused by the current home)
     site/                     header, footer, demo banner, logo
     ui/                       buttons, badges, skeletons, status/source primitives
   lib/

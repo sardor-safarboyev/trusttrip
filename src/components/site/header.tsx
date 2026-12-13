@@ -10,7 +10,7 @@ import { cn } from "@/lib/format";
 import { DEMO_DISCLAIMER } from "@/lib/taxonomy";
 
 const navItems = [
-  { href: "/explore", label: "Explore stays" },
+  { href: "/", label: "Explore" },
   { href: "/trust", label: "How trust works" },
   { href: "/venue", label: "For venues" },
   { href: "/contributions", label: "My reports" },
@@ -65,7 +65,7 @@ export function Header() {
             {navItems.map((item) => {
               const active =
                 item.href === "/"
-                  ? pathname === "/"
+                  ? pathname === "/" || pathname.startsWith("/explore")
                   : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
@@ -90,7 +90,7 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/explore"
+              href="/"
               className={cn(
                 buttonStyles({ variant: "ghost", size: "sm" }),
                 "hidden sm:inline-flex lg:hidden",

@@ -11,6 +11,8 @@ export interface VisualAnalysisRequest {
 export interface VisualAnalysisResult {
   comparisonId: string;
   provider: "demo-heuristic" | "vision-model";
+  mode: "demo" | "live";
+  aiAvailable: boolean;
   signals: VisualSignal[];
   disclaimer: string;
   reviewedByHuman: false;
@@ -74,6 +76,8 @@ export class DemoVisualAnalysisProvider implements VisualAnalysisProvider {
     return {
       comparisonId: input.comparisonId,
       provider: "demo-heuristic",
+      mode: "demo",
+      aiAvailable: false,
       signals,
       disclaimer: VISUAL_DISCLAIMER,
       reviewedByHuman: false,

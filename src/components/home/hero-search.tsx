@@ -44,7 +44,7 @@ export function HeroSearch({ destinations }: { destinations: Destination[] }) {
     if (query.trim()) params.set("q", query.trim());
     if (zone !== "all") params.set("zone", zone);
     if (trip !== "all") params.set("trip", trip);
-    router.push(`/explore${params.size ? `?${params.toString()}` : ""}`);
+    router.push(`/${params.size ? `?${params.toString()}` : ""}`);
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -65,11 +65,11 @@ export function HeroSearch({ destinations }: { destinations: Destination[] }) {
   }
 
   const chips = [
-    { label: "Charvak", href: "/explore?zone=charvak-chimgan" },
-    { label: "Chimgan", href: "/explore?q=chimgan" },
-    { label: "Beldersay", href: "/explore?q=beldersay" },
-    { label: "Under 500k", href: "/explore?price=under-500k" },
-    { label: "Ski & snow", href: "/explore?trip=ski" },
+    { label: "Charvak", href: "/?zone=charvak-chimgan" },
+    { label: "Chimgan", href: "/?q=chimgan" },
+    { label: "Beldersay", href: "/?q=beldersay" },
+    { label: "Under 500k", href: "/?price=under-500k" },
+    { label: "Ski & snow", href: "/?trip=ski" },
   ];
 
   return (

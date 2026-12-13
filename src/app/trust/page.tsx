@@ -152,7 +152,7 @@ export default function TrustPage() {
             <p className="text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ink-muted">
               The same scale used on every stay
             </p>
-            <Link href="/explore?status=contradicted" className="text-[0.72rem] font-bold text-lake underline underline-offset-4">
+            <Link href="/?status=contradicted" className="text-[0.72rem] font-bold text-lake underline underline-offset-4">
               See stays with contradicted claims
             </Link>
           </div>
@@ -385,7 +385,7 @@ export default function TrustPage() {
               current confirmation. A fresh report is the best correction.
             </p>
           </div>
-          <Link href="/explore" className={buttonStyles({ variant: "primary", size: "md" })}>
+          <Link href="/" className={buttonStyles({ variant: "primary", size: "md" })}>
             Explore the evidence
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>

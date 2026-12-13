@@ -5,28 +5,29 @@ import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { DemoBanner } from "@/components/site/demo-banner";
 
-const manrope = localFont({
-  src: "./fonts/Manrope.woff2",
-  variable: "--font-manrope",
+const jakarta = localFont({
+  src: "./fonts/PlusJakartaSans.woff2",
+  variable: "--font-jakarta",
+  weight: "400 700",
   display: "swap",
 });
 
-const fraunces = localFont({
+const newsreader = localFont({
   src: [
-    { path: "./fonts/Fraunces.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Fraunces-Italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/Newsreader.woff2", weight: "400 600", style: "normal" },
+    { path: "./fonts/Newsreader-Italic.woff2", weight: "400 500", style: "italic" },
   ],
-  variable: "--font-fraunces",
+  variable: "--font-newsreader",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "TRUSTTRIP — Know the reality before you go",
+    default: "TRUSTTRIP — Explore the reality before you go",
     template: "%s · TRUSTTRIP",
   },
   description:
-    "Independent, dated visitor evidence for stays around Tashkent, Uzbekistan. Compare what venues advertise with what recent guests actually found.",
+    "Independent, dated visitor evidence for stays around Tashkent, Uzbekistan. Search stays, compare advertised photos with recent visits, and read facility-level reports.",
   keywords: [
     "Uzbekistan travel",
     "Charvak",
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
         <DemoBanner />

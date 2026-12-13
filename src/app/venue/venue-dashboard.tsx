@@ -20,7 +20,12 @@ import {
 } from "lucide-react";
 import type { Destination, VenueOverride } from "@/lib/types";
 import { destinations, getDestination } from "@/lib/data";
-import { clearVenueOverride, saveVenueOverride, useVenueOverrides } from "@/lib/demo-store";
+import {
+  clearVenueOverride,
+  resetDemoStore,
+  saveVenueOverride,
+  useVenueOverrides,
+} from "@/lib/demo-store";
 import { venueProfileSchema } from "@/lib/validation";
 import { formatDate, formatUzs } from "@/lib/format";
 import { STATUS_META, ZONE_META } from "@/lib/taxonomy";
@@ -874,9 +879,29 @@ export function VenueDashboard() {
                 <button
                   type="button"
                   onClick={() => {
-                    clearVenueOverride(destination.id);
+                    resetDemoStore();
+                    setProfile(makeProfileDraft(destination, undefined));
+                    setClaims(
+                      Object.fromEntries(
+                        destination.facilities.map((facility) => [
+                          facility.id,
+                          { status: "provided" as const, note: "" },
+                        ]),
+                      ),
+                    );
+                    setResponses(
+                      Object.fromEntries(
+                        destination.evidence.map((item) => [
+                          item.id,
+                          { reply: "acknowledged" as const, note: "" },
+                        ]),
+                      ),
+                    );
                     setConfirmReset(false);
-                    setNotice({ kind: "success", text: "Venue edits cleared." });
+                    setNotice({
+                      kind: "success",
+                      text: "All demo reports and venue edits were cleared on this device.",
+                    });
                   }}
                   className="font-bold underline"
                 >

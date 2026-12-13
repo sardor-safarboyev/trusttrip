@@ -32,7 +32,7 @@ export default function GlobalError({
           <RefreshCw className="size-4" aria-hidden="true" />
           Try again
         </button>
-        <Link href="/explore" className={buttonStyles({ variant: "outline", size: "md" })}>
+        <Link href="/" className={buttonStyles({ variant: "outline", size: "md" })}>
           Explore stays
         </Link>
       </div>

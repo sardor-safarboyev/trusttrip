@@ -3,6 +3,16 @@ import { visualAnalysisRequestSchema } from "@/lib/validation";
 import { DemoVisualAnalysisProvider } from "@/lib/ai/visual-diff";
 import { destinations } from "@/lib/data";
 
+export function GET() {
+  return NextResponse.json({
+    aiAvailable: false,
+    mode: "demo",
+    provider: "demo-heuristic",
+    message:
+      "No vision-model credentials are configured. Requests use the labelled DEMO rules-based fallback, which returns curated observations and does not inspect pixels.",
+  });
+}
+
 export async function POST(request: Request) {
   let payload: unknown;
   try {

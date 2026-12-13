@@ -26,8 +26,8 @@
   --color-conflict: #665397;
   --color-conflict-soft: #e9e4f3;
 
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
 
   --shadow-card: 0 1px 0 rgba(23, 37, 31, 0.04), 0 18px 40px -24px rgba(23, 37, 31, 0.25);
   --shadow-lift: 0 2px 0 rgba(23, 37, 31, 0.03), 0 28px 60px -28px rgba(23, 37, 31, 0.35);
@@ -50,7 +50,9 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01" on, "ss02" on, "cv11" on;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    font-feature-settings: "ss01" on, "cv11" on;
     text-rendering: optimizeLegibility;
   }
 
@@ -60,8 +62,8 @@
   h4,
   h5 {
     font-family: var(--font-display);
-    font-weight: 420;
-    letter-spacing: -0.025em;
+    font-weight: 500;
+    letter-spacing: -0.018em;
     font-optical-sizing: auto;
   }
 
@@ -105,30 +107,30 @@
   }
 
   .eyebrow {
-    font-size: 0.6875rem;
+    font-size: 0.64rem;
     line-height: 1;
-    font-weight: 700;
-    letter-spacing: 0.18em;
+    font-weight: 650;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
   .display-hero {
-    font-size: clamp(3.25rem, 9vw, 7.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.055em;
-    font-weight: 400;
+    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 500;
   }
 
   .display-section {
-    font-size: clamp(2.2rem, 4.6vw, 4.4rem);
-    line-height: 0.98;
-    letter-spacing: -0.045em;
+    font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
   }
 
   .display-card {
-    font-size: clamp(1.5rem, 2vw, 2rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.25rem, 1.7vw, 1.65rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
   }
 
   .text-pretty {

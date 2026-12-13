@@ -31,13 +31,15 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
           context: comparison.title,
         }),
       });
-      if (!response.ok) throw new Error("The demo check did not complete.");
+      if (!response.ok) throw new Error("Request failed");
       const data = (await response.json()) as VisualAnalysisResult;
       setResult(data);
       setState("idle");
     } catch {
       setState("error");
-      setError("The demo visual check is unavailable right now. The written evidence below still applies.");
+      setError(
+        "The visual check could not complete. The written evidence below is unaffected.",
+      );
     }
   }
 
@@ -47,11 +49,11 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
     <div className="rounded-2xl border border-line bg-paper-soft p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="eyebrow text-lake">Demo visual assistant</p>
-          <h3 className="mt-2 text-2xl text-ink">Possible visual differences</h3>
+          <p className="eyebrow text-lake">Visual difference check</p>
+          <h3 className="mt-2 text-xl text-ink">Possible visual differences</h3>
           <p className="mt-2 max-w-xl text-[0.8rem] leading-5 text-ink-muted">
-            A rules-based demo workflow labels possible differences. It does not inspect
-            pixels, identify fraud, or replace a human reviewer.
+            A rules-based demo workflow labels differences worth asking about. It never
+            inspects pixels, identifies fraud, or replaces a human reviewer.
           </p>
         </div>
         <button
@@ -63,37 +65,42 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
           {state === "loading" ? (
             <>
               <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
-              Checking demo…
+              Running…
             </>
           ) : (
             <>
               <ScanEye className="size-3.5" aria-hidden="true" />
-              Re-run demo check
+              Run demo check
             </>
           )}
         </button>
       </div>
 
+      <p className="mt-4 inline-flex items-start gap-1.5 rounded-lg border border-caution/25 bg-caution-soft/60 px-2.5 py-1.5 text-[0.68rem] font-medium leading-4 text-caution">
+        <CircleAlert className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+        AI vision is not configured · DEMO fallback active
+      </p>
+
       {state === "error" && error ? (
-        <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-negative/20 bg-negative-soft p-3 text-xs leading-5 text-negative">
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-xl border border-negative/20 bg-negative-soft p-3 text-xs leading-5 text-negative"
+        >
           <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           {error}
         </div>
       ) : null}
 
       {state === "loading" ? (
-        <div className="mt-5 space-y-3" aria-live="polite" aria-busy="true">
+        <div className="mt-4 space-y-3" aria-live="polite" aria-busy="true">
           <div className="h-16 animate-shimmer rounded-xl bg-paper-deep" />
           <div className="h-16 animate-shimmer rounded-xl bg-paper-deep" />
           <span className="sr-only">Running the demo visual check</span>
         </div>
       ) : (
-        <ul className="mt-5 space-y-2.5" aria-live="polite">
+        <ul className="mt-4 space-y-2.5" aria-live="polite">
           {signals.map((signal) => (
-            <li
-              key={signal.id}
-              className="rounded-xl border border-line/80 bg-paper p-3.5"
-            >
+            <li key={signal.id} className="rounded-xl border border-line/80 bg-paper p-3.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
                   {signal.label}
@@ -106,12 +113,10 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
                 >
                   {signal.confidence} confidence
                 </span>
-                {result ? (
-                  <span className="inline-flex items-center gap-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-positive">
-                    <CircleCheck className="size-3" aria-hidden="true" />
-                    Demo result
-                  </span>
-                ) : null}
+                <span className="inline-flex items-center gap-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-ink-muted">
+                  <CircleCheck className="size-3" aria-hidden="true" />
+                  {result ? "Demo result" : "Demo sample"}
+                </span>
               </div>
               <p className="mt-1.5 text-[0.82rem] leading-5 text-ink">{signal.observation}</p>
               <p className="mt-1 text-[0.7rem] leading-4 text-ink-muted">{signal.caveat}</p>
@@ -120,7 +125,7 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
         </ul>
       )}
 
-      <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-caution/25 bg-caution-soft/70 p-3.5 text-[0.7rem] leading-5 text-caution">
+      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-caution/25 bg-caution-soft/70 p-3.5 text-[0.7rem] leading-5 text-caution">
         <Sparkles className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         <p>{comparison.disclaimer}</p>
       </div>

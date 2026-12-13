@@ -14,7 +14,7 @@ export default function ReportPage() {
   return (
     <div className="page-shell pb-4 pt-8 sm:pt-10">
       <Link
-        href="/explore"
+        href="/"
         className="inline-flex items-center gap-2 text-[0.72rem] font-bold text-ink-muted transition hover:text-ink"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />

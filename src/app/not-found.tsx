@@ -17,7 +17,7 @@ export default function NotFound() {
         a better place to start.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Link href="/explore" className={buttonStyles({ variant: "primary", size: "lg" })}>
+        <Link href="/" className={buttonStyles({ variant: "primary", size: "lg" })}>
           <MapPin className="size-4" aria-hidden="true" />
           Explore stays
         </Link>

@@ -200,7 +200,7 @@ export function ContributionsClient() {
             Even a small update helps.
           </p>
         </div>
-        <Link href="/explore" className={buttonStyles({ variant: "outline", size: "md" })}>
+        <Link href="/" className={buttonStyles({ variant: "outline", size: "md" })}>
           Find a stay to review
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>

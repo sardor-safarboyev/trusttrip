@@ -41,6 +41,8 @@ describe("visual analysis safety guard", () => {
     const result: VisualAnalysisResult = {
       comparisonId: "demo",
       provider: "demo-heuristic",
+      mode: "demo",
+      aiAvailable: false,
       signals: [safeSignal],
       disclaimer: "A demo result.",
       reviewedByHuman: false,
