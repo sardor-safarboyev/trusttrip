@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f7f3e9;
-  --color-paper-deep: #efe9da;
-  --color-paper-soft: #fbf8f1;
-  --color-ink: #17251f;
-  --color-ink-soft: #40534a;
-  --color-ink-muted: #67766e;
-  --color-line: #ded7c7;
-  --color-lake: #0d6b62;
-  --color-lake-deep: #084f49;
-  --color-lake-soft: #dcece6;
-  --color-sun: #d18a2c;
-  --color-sun-soft: #f6e6c8;
-  --color-clay: #b55336;
-  --color-clay-soft: #f4e0d8;
-  --color-positive: #1d7457;
-  --color-positive-soft: #dfeee6;
-  --color-negative: #b1412d;
-  --color-negative-soft: #f5e0da;
-  --color-caution: #94601a;
-  --color-caution-soft: #f4e9d2;
-  --color-unknown: #5a6861;
-  --color-unknown-soft: #e9ece8;
-  --color-conflict: #665397;
-  --color-conflict-soft: #e9e4f3;
+  --color-paper: #ffffff;
+  --color-paper-deep: #eef2f8;
+  --color-paper-soft: #f4f7fb;
+  --color-ink: #0f172a;
+  --color-ink-soft: #334155;
+  --color-ink-muted: #475569;
+  --color-line: #e2e8f0;
+  --color-lake: #1d63ed;
+  --color-lake-deep: #1550c8;
+  --color-lake-soft: #eff6ff;
+  --color-sun: #f59e0b;
+  --color-sun-soft: #fef3c7;
+  --color-clay: #4f46e5;
+  --color-clay-soft: #eef2ff;
+  --color-positive: #059669;
+  --color-positive-soft: #ecfdf5;
+  --color-negative: #dc2626;
+  --color-negative-soft: #fef2f2;
+  --color-caution: #b45309;
+  --color-caution-soft: #fffbeb;
+  --color-unknown: #64748b;
+  --color-unknown-soft: #f1f5f9;
+  --color-conflict: #7c3aed;
+  --color-conflict-soft: #f5f3ff;
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-grotesk), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-card: 0 1px 0 rgba(23, 37, 31, 0.04), 0 18px 40px -24px rgba(23, 37, 31, 0.25);
-  --shadow-lift: 0 2px 0 rgba(23, 37, 31, 0.03), 0 28px 60px -28px rgba(23, 37, 31, 0.35);
-  --shadow-float: 0 30px 80px -24px rgba(8, 32, 26, 0.55);
+  --shadow-card: 0 1px 0 rgba(15, 23, 42, 0.04), 0 18px 40px -24px rgba(15, 23, 42, 0.18);
+  --shadow-lift: 0 2px 0 rgba(15, 23, 42, 0.03), 0 28px 60px -28px rgba(15, 23, 42, 0.28);
+  --shadow-float: 0 30px 80px -24px rgba(15, 23, 42, 0.45);
 }
 
 @layer base {
@@ -62,8 +62,8 @@
   h4,
   h5 {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.018em;
+    font-weight: 600;
+    letter-spacing: -0.024em;
     font-optical-sizing: auto;
   }
 
@@ -76,8 +76,8 @@
   }
 
   ::selection {
-    background: var(--color-sun-soft);
-    color: var(--color-ink);
+    background: var(--color-lake-soft);
+    color: var(--color-lake-deep);
   }
 
   :focus-visible {
@@ -86,7 +86,7 @@
   }
 
   img {
-    outline: 1px solid rgba(23, 37, 31, 0.04);
+    outline: 1px solid rgba(15, 23, 42, 0.04);
     outline-offset: -1px;
   }
 }
@@ -117,14 +117,15 @@
   .display-hero {
     font-size: clamp(2.6rem, 6vw, 4.6rem);
     line-height: 1.02;
-    letter-spacing: -0.035em;
-    font-weight: 500;
+    letter-spacing: -0.04em;
+    font-weight: 700;
   }
 
   .display-section {
     font-size: clamp(1.9rem, 3.4vw, 2.9rem);
     line-height: 1.08;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
+    font-weight: 700;
   }
 
   .display-card {
@@ -158,19 +159,19 @@
   }
 
   .glass {
-    background: rgba(250, 247, 239, 0.86);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(18px) saturate(1.1);
   }
 
   .glass-dark {
-    background: rgba(16, 33, 27, 0.56);
+    background: rgba(15, 23, 42, 0.56);
     backdrop-filter: blur(18px) saturate(1.05);
   }
 
   .hero-glow {
     background:
-      radial-gradient(circle at 20% 15%, rgba(209, 138, 44, 0.17), transparent 32%),
-      radial-gradient(circle at 80% 20%, rgba(13, 107, 98, 0.24), transparent 36%);
+      radial-gradient(circle at 20% 15%, rgba(29, 99, 237, 0.12), transparent 34%),
+      radial-gradient(circle at 80% 20%, rgba(29, 99, 237, 0.18), transparent 38%);
   }
 
   .grain::before {
@@ -206,7 +207,7 @@
     min-height: 2.9rem;
     border-radius: 0.8rem;
     border: 1px solid var(--color-line);
-    background: rgba(255, 253, 248, 0.9);
+    background: var(--color-paper);
     padding: 0.7rem 0.9rem;
     font-size: 0.9375rem;
     color: var(--color-ink);
@@ -217,23 +218,23 @@
   }
 
   .field::placeholder {
-    color: #8b968f;
+    color: #94a3b8;
   }
 
   .field:hover {
-    border-color: #c9c1b0;
+    border-color: #cbd5e1;
   }
 
   .field:focus {
     outline: none;
     border-color: var(--color-lake);
-    box-shadow: 0 0 0 3px rgba(13, 107, 98, 0.14);
-    background: #fffdf8;
+    box-shadow: 0 0 0 3px rgba(29, 99, 237, 0.16);
+    background: var(--color-paper);
   }
 
   .field[aria-invalid="true"] {
     border-color: var(--color-negative);
-    box-shadow: 0 0 0 3px rgba(177, 65, 45, 0.1);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
   }
 
   .field-label {
@@ -264,7 +265,7 @@
     padding: 0.45rem 0.8rem;
     border-radius: 999px;
     border: 1px solid var(--color-line);
-    background: rgba(255, 253, 248, 0.64);
+    background: var(--color-paper);
     font-size: 0.78rem;
     font-weight: 650;
     color: var(--color-ink-soft);
@@ -276,15 +277,15 @@
   }
 
   .chip:hover {
-    border-color: #b9b09e;
-    background: #fffdf8;
+    border-color: #cbd5e1;
+    background: var(--color-paper-soft);
     color: var(--color-ink);
   }
 
   .chip[data-active="true"] {
-    border-color: var(--color-ink);
-    background: var(--color-ink);
-    color: var(--color-paper-soft);
+    border-color: var(--color-lake);
+    background: var(--color-lake);
+    color: var(--color-paper);
   }
 
   .chip:active {
@@ -327,8 +328,8 @@
     width: 1.5rem;
     border-radius: 999px;
     border: 3px solid var(--color-sun);
-    background: #fffdf8;
-    box-shadow: 0 3px 10px rgba(23, 37, 31, 0.2);
+    background: var(--color-paper);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
     cursor: grab;
   }
 
@@ -337,8 +338,8 @@
     width: 1.5rem;
     border-radius: 999px;
     border: 3px solid var(--color-sun);
-    background: #fffdf8;
-    box-shadow: 0 3px 10px rgba(23, 37, 31, 0.2);
+    background: var(--color-paper);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
     cursor: grab;
   }
 
@@ -371,9 +372,9 @@
   .animate-shimmer {
     background: linear-gradient(
       90deg,
-      rgba(239, 233, 218, 0.5) 20%,
-      rgba(251, 248, 241, 0.95) 50%,
-      rgba(239, 233, 218, 0.5) 80%
+      rgba(226, 232, 240, 0.55) 20%,
+      rgba(244, 247, 251, 0.95) 50%,
+      rgba(226, 232, 240, 0.55) 80%
     );
     background-size: 220% 100%;
     animation: shimmer 1.8s ease-in-out infinite;

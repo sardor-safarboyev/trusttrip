@@ -12,12 +12,10 @@ const jakarta = localFont({
   display: "swap",
 });
 
-const newsreader = localFont({
-  src: [
-    { path: "./fonts/Newsreader.woff2", weight: "400 600", style: "normal" },
-    { path: "./fonts/Newsreader-Italic.woff2", weight: "400 500", style: "italic" },
-  ],
-  variable: "--font-newsreader",
+const grotesk = localFont({
+  src: "./fonts/SpaceGrotesk.woff2",
+  variable: "--font-grotesk",
+  weight: "400 700",
   display: "swap",
 });
 
@@ -42,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${grotesk.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
         <DemoBanner />
