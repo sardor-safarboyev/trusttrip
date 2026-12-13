@@ -202,7 +202,7 @@ export default function CreditsPage() {
         </ul>
       </section>
 
-      <section className="mt-12 grid gap-4 lg:grid-cols-3" aria-labelledby="other-credits">
+      <section className="mt-12 grid gap-4 lg:grid-cols-3" aria-label="Other credits">
         <div className="rounded-2xl border border-line bg-paper-soft p-5">
           <p className="flex items-center gap-2 text-[0.66rem] font-bold uppercase tracking-[0.12em] text-lake">
             <Type className="size-3.5" aria-hidden="true" />
