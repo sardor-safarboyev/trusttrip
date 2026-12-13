@@ -3,12 +3,8 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
 import type { Destination, FacilityStatus } from "@/lib/types";
 import { ZONE_META } from "@/lib/taxonomy";
-import { cn, formatDate, formatUzs } from "@/lib/format";
-import {
-  getLatestEvidence,
-  getStatusCounts,
-  getTrustScore,
-} from "@/lib/evidence";
+import { cn, formatUzs } from "@/lib/format";
+import { getStatusCounts, getTrustScore } from "@/lib/evidence";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 /** The status a traveller should see first on a card. */
@@ -33,7 +29,6 @@ export function DestinationCard({
 }) {
   const counts = getStatusCounts(destination.facilities);
   const trust = getTrustScore(destination);
-  const latest = getLatestEvidence(destination.evidence);
   const leadStatus =
     LEAD_STATUS_ORDER.find((status) => counts[status] > 0) ?? "unknown";
 
@@ -83,9 +78,6 @@ export function DestinationCard({
         <h3 className="mt-1 font-display text-[1.35rem] leading-tight text-ink transition-colors group-hover:text-lake-deep">
           {destination.name}
         </h3>
-        <p className="mt-1.5 line-clamp-1 text-[0.79rem] leading-5 text-ink-muted">
-          {destination.tagline}
-        </p>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-baseline gap-1.5 rounded-full bg-ink px-2.5 py-1 text-paper-soft">
@@ -107,14 +99,6 @@ export function DestinationCard({
               <span className="ml-1 text-[0.62rem] font-normal text-ink-muted">
                 / {destination.venue.priceUnit}
               </span>
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="whitespace-nowrap text-[0.62rem] font-medium text-ink-muted">
-              Latest verification
-            </p>
-            <p className="whitespace-nowrap text-[0.64rem] font-semibold text-ink-soft">
-              {latest ? formatDate(latest.date) : "Not checked yet"}
             </p>
           </div>
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-paper text-ink transition group-hover:border-lake group-hover:bg-lake group-hover:text-paper-soft">

@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
-import { DemoBanner } from "@/components/site/demo-banner";
 
 const jakarta = localFont({
   src: "./fonts/PlusJakartaSans.woff2",
@@ -43,7 +42,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${jakarta.variable} ${grotesk.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
-        <DemoBanner />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

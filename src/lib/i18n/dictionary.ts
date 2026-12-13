@@ -44,6 +44,9 @@ const uz: Record<string, string> = {
   "Explore the reality before you go": "Borishdan oldin voqelikni ko'ring",
 
   // ---------- Explore ----------
+  "Find your next stay": "Dam olish maskanini tanlang",
+  "Verified photos and real facility conditions":
+    "Haqiqiy suratlar va tekshirilgan holatlar",
   "Tashkent region · sample atlas": "Toshkent viloyati · namunaviy atlas",
   "Demo evidence · updated Dec 2026": "Demo dalillar · 2026-yil dekabrda yangilangan",
   "Find a stay you can": "Ishonishingiz mumkin bo'lgan",

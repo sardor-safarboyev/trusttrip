@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle, ScanEye, Sparkles } from "lucide-react";
+import { CircleAlert, LoaderCircle, ScanEye, Sparkles } from "lucide-react";
 import type { VisualComparison } from "@/lib/types";
 import type { VisualAnalysisResult } from "@/lib/ai/visual-diff";
 import { cn } from "@/lib/format";
@@ -51,8 +51,8 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="eyebrow text-lake">AI image analysis</p>
-            <span className="rounded-full bg-ink px-2 py-0.5 text-[0.55rem] font-extrabold uppercase tracking-[0.14em] text-paper-soft">
-              DEMO MODE
+            <span className="rounded border border-line bg-paper px-1.5 py-0.5 text-[0.5rem] font-bold uppercase tracking-[0.12em] text-ink-muted">
+              DEMO
             </span>
           </div>
           <h3 className="mt-2 text-xl text-ink">Possible visual differences</h3>
@@ -80,14 +80,6 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
           )}
         </button>
       </div>
-
-      <p className="mt-4 inline-flex items-start gap-1.5 rounded-lg border border-caution/25 bg-caution-soft/60 px-2.5 py-1.5 text-[0.68rem] font-medium leading-4 text-caution">
-        <CircleAlert className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
-        <span>
-          AI vision is not configured · DEMO fallback active
-        </span>
-        <span className="font-bold">Possible differences only. No proof.</span>
-      </p>
 
       {state === "error" && error ? (
         <div
@@ -120,10 +112,6 @@ export function VisualSignals({ comparison }: { comparison: VisualComparison }) 
                   )}
                 >
                   {signal.confidence} confidence
-                </span>
-                <span className="inline-flex items-center gap-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-ink-muted">
-                  <CircleCheck className="size-3" aria-hidden="true" />
-                  {result ? "Demo result" : "Demo sample"}
                 </span>
               </div>
               <p className="mt-1.5 text-[0.82rem] leading-5 text-ink">{signal.observation}</p>

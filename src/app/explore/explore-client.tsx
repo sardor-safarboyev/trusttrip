@@ -165,18 +165,11 @@ export function ExploreClient() {
     <>
       <section className="border-b border-line bg-paper-soft/70">
         <div className="page-shell py-7 sm:py-9">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="eyebrow text-lake">Tashkent region · sample atlas</p>
-            <p className="inline-flex items-center gap-1.5 text-[0.68rem] font-medium text-ink-muted">
-              <span className="size-1.5 rounded-full bg-sun" aria-hidden="true" />
-              Demo evidence · updated Dec 2026
-            </p>
-          </div>
-          <h1 className="mt-2.5 max-w-3xl font-display text-[2rem] leading-[1.1] text-ink sm:text-[2.65rem]">
-            Discover. Verify. Share. <em className="text-lake">Earn points.</em>
+          <h1 className="max-w-3xl font-display text-[2rem] leading-[1.1] text-ink sm:text-[2.65rem]">
+            Find your next stay
           </h1>
           <p className="mt-2 max-w-2xl text-[0.88rem] leading-6 text-ink-muted">
-            Let every journey start with trust.
+            Verified photos and real facility conditions
           </p>
 
           <form
